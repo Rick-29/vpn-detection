@@ -1,0 +1,89 @@
+[package]
+name = "vpn-detection"
+version = "0.1.0"
+edition = "2024"
+description = "Offline-first VPN / proxy / Tor / datacenter IP detection with pluggable databases"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = ["remote"]
+# Downloading databases and `update_databases()`.
+remote = ["dep:reqwest", "dep:futures-util", "dep:async-trait", "dep:tokio"]
+# Optional third-party API verification.
+online = ["remote", "dep:jiff", "dep:serde_json", "tokio/time"]
+asn = ["dep:maxminddb"]
+# Adds the `unsafe` `MaxMindAsn::open_mmap`.
+mmap = ["asn", "maxminddb/mmap"]
+serde = ["dep:serde", "ip_network/serde"]
+# Multithreaded batches and constant-time IPv4 lookups, for 16 MiB more memory.
+fast = ["dep:rayon"]
+# Public records: registry, Tor directory, reverse DNS, route.
+investigate = ["online", "dep:dns-lookup", "tokio/io-util", "tokio/process", "tokio/time"]
+# The `vpn-detection` program.
+cli = ["investigate", "fast", "serde", "dep:clap", "dep:ratatui", "tokio/rt-multi-thread", "tokio/macros"]
+
+[dependencies]
+arc-swap = "1"
+async-trait = { version = "0.1", optional = true }
+clap = { version = "4", features = ["derive", "env"], optional = true }
+directories = "6"
+dns-lookup = { version = "4", optional = true }
+futures-util = { version = "0.3", optional = true }
+ip_network = "0.4.1"
+ip_network_table = "0.2.0"
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"], optional = true }
+maxminddb = { version = "0.34.0", optional = true }
+rayon = { version = "1", optional = true }
+ratatui = { version = "0.30", optional = true }
+reqwest = { version = "0.13", optional = true }
+serde = { version = "1", features = ["derive", "rc"], optional = true }
+serde_json = { version = "1", optional = true }
+thiserror = "2"
+tokio = { version = "1", features = ["rt"], optional = true }
+
+[dev-dependencies]
+async-trait = "0.1"
+tempfile = "3"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[[bin]]
+name = "vpn-detection"
+path = "src/bin/vpn-detection/main.rs"
+required-features = ["cli"]
+# Its page would overwrite the library's.
+doc = false
+
+[[example]]
+name = "check"
+required-features = ["remote"]
+
+[[example]]
+name = "online"
+required-features = ["online"]
+
+[[example]]
+name = "batch"
+required-features = ["remote"]
+
+[[example]]
+name = "firewall"
+required-features = ["remote"]
+
+[[example]]
+name = "details"
+required-features = ["online"]
+
+[[example]]
+name = "investigate"
+required-features = ["investigate"]
