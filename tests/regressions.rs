@@ -21,7 +21,7 @@ fn non_routable_addresses_are_not_normal_users() {
         .source(memory(
             "d",
             Category::Datacenter,
-            "72.62.0.0/16\n2001:470::/32",
+            "47.184.0.0/16\n2001:470::/32",
         ))
         .build_local()
         .unwrap();

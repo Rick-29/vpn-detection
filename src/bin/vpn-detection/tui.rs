@@ -552,7 +552,7 @@ mod tests {
     #[test]
     fn tabs_show_results_and_errors() {
         let mut app = App::default();
-        app.start("171.25.193.25".parse().unwrap());
+        app.start("185.56.201.37".parse().unwrap());
         app.receive(Found::Registration(Err("status 500".into())));
         press(&mut app, KeyCode::Tab);
         assert!(screen(&mut app).contains("status 500"));
@@ -592,7 +592,7 @@ mod tests {
     fn live() {
         let runtime = tokio::runtime::Runtime::new().unwrap();
         let ip = std::env::var("IP")
-            .unwrap_or("171.25.193.25".into())
+            .unwrap_or("185.56.201.37".into())
             .parse()
             .unwrap();
         let detector = runtime.block_on(VpnDetector::new()).unwrap();

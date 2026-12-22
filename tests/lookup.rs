@@ -15,7 +15,7 @@ fn detector() -> VpnDetector {
         .source(memory(
             "dc",
             Category::Datacenter,
-            "72.62.0.0/16\n2001:db8:2::/48",
+            "47.184.0.0/16\n2001:db8:2::/48",
         ))
         .build_local_for_test()
 }
@@ -40,9 +40,9 @@ fn verdicts() {
     let verdict = |ip: &str| d.check_str(ip).unwrap().verdict;
     assert_eq!(verdict("198.51.100.7"), Verdict::VeryLikelyVpn);
     assert_eq!(verdict("2001:db8:1::9"), Verdict::VeryLikelyVpn);
-    assert_eq!(verdict("72.62.239.250"), Verdict::ProbablyVpn);
+    assert_eq!(verdict("47.184.236.91"), Verdict::ProbablyVpn);
     assert_eq!(
-        verdict("2803:9810:3de1:bb10:c0ee:4dd5:5c3d:d72"),
+        verdict("2a04:7e21:5c3b:81d2:4f9e:6a17:3c08:9f1e"),
         Verdict::MostLikelyNotVpn
     );
     assert_eq!(verdict("192.168.1.1"), Verdict::Unknown);
@@ -52,10 +52,10 @@ fn verdicts() {
 fn is_vpn_covers_hosting_and_kind_says_which() {
     let d = detector();
     let kind = |ip: &str| d.check_str(ip).unwrap().kind;
-    assert!(d.is_vpn("72.62.239.250".parse().unwrap()));
+    assert!(d.is_vpn("47.184.236.91".parse().unwrap()));
     assert!(d.is_vpn("::ffff:198.51.100.7".parse().unwrap()));
     assert!(!d.is_vpn("203.0.113.5".parse().unwrap()));
-    assert_eq!(kind("72.62.239.250"), IpKind::Datacenter);
+    assert_eq!(kind("47.184.236.91"), IpKind::Datacenter);
     assert_eq!(kind("198.51.100.7"), IpKind::Vpn);
     assert_eq!(kind("203.0.113.5"), IpKind::Normal);
     assert_eq!(kind("192.168.1.1"), IpKind::Unknown);
@@ -158,7 +158,7 @@ fn each_address_has_one_kind_and_matching_checks() {
     for (ip, kind, vpn, dc, dns, user) in [
         ("198.51.100.7", IpKind::Vpn, true, false, false, false),
         (
-            "72.62.239.250",
+            "47.184.236.91",
             IpKind::Datacenter,
             true,
             true,

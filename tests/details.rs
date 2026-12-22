@@ -11,7 +11,7 @@ use vpn_detection::{Category, ProxyCheckVerifier, VpnDetector};
 fn detector() -> VpnDetector {
     VpnDetector::builder()
         .without_default_databases()
-        .source(memory("dc", Category::Datacenter, "72.62.0.0/16"))
+        .source(memory("dc", Category::Datacenter, "47.184.0.0/16"))
         .build_local()
         .unwrap()
 }
@@ -24,19 +24,19 @@ fn verifier(status: u16, body: &str) -> ProxyCheckVerifier {
 #[tokio::test]
 async fn prints_owner_location_and_findings() {
     // The hostname tries to clear the terminal and to reverse the text.
-    let body = r#"{"status":"ok","72.62.239.250":{
-        "network":{"asn":"AS47583","range":"72.62.239.0/21","hostname":"srv\u001b[2J1.\u202ehstgr.cloud",
+    let body = r#"{"status":"ok","47.184.236.91":{
+        "network":{"asn":"AS47583","range":"47.184.239.0/21","hostname":"srv\u001b[2J1.\u202ehstgr.cloud",
             "provider":"Hostinger International Limited","organisation":"Hostinger","type":"Hosting"},
         "location":{"country_name":"France","country_code":"FR","region_name":"Île-de-France",
             "city_name":"Paris","latitude":48.8591,"longitude":-2.99999999,"timezone":"Europe/Paris"},
         "detections":{"proxy":false,"vpn":false,"tor":false,"hosting":true,"confidence":100}}}"#;
-    let ip = "72.62.239.250".parse().unwrap();
+    let ip = "47.184.236.91".parse().unwrap();
     let details = detector().details(ip, &verifier(200, body)).await.unwrap();
     let expected = "\
-IP details for: 72.62.239.250
+IP details for: 47.184.236.91
 
 Address
-  Decimal:       1212084218
+  Decimal:       800648283
   Format:        IPv4
   Scope:         public
 
@@ -45,7 +45,7 @@ Network
   ASN:           47583
   ISP:           Hostinger International Limited
   Services:      hosting/datacenter
-  Range:         72.62.232.0/21
+  Range:         47.184.232.0/21
 
 Location
   Country:       France
@@ -58,19 +58,19 @@ Location
 Detection
   Verdict:       probably VPN
   Kind:          hosting/datacenter
-  Found in:      dc (72.62.0.0/16)
+  Found in:      dc (47.184.0.0/16)
   Online:        hosting (100% sure)";
     assert_eq!(details.to_string(), expected);
 }
 
 #[tokio::test]
 async fn local_part_survives_when_the_service_fails() {
-    let ip = "::ffff:72.62.239.250".parse().unwrap();
+    let ip = "::ffff:47.184.236.91".parse().unwrap();
     let details = detector().details(ip, &verifier(403, "")).await.unwrap();
     let text = details.to_string();
-    assert!(text.contains("Checked as:    72.62.239.250"), "{text}");
+    assert!(text.contains("Checked as:    47.184.236.91"), "{text}");
     assert!(
-        text.contains("dc (72.62.0.0/16)") && text.contains("status 403"),
+        text.contains("dc (47.184.0.0/16)") && text.contains("status 403"),
         "{text}"
     );
     assert!(!text.contains("Location"), "{text}");
@@ -89,14 +89,14 @@ mod investigate {
     #[tokio::test]
     async fn reads_registry_entries() {
         // Shortened real answer; the abuse contact is often inside another entity.
-        let body = r#"{"startAddress":"72.62.232.0","endAddress":"72.62.239.255","name":"HOSTINGER-HOSTING",
+        let body = r#"{"startAddress":"47.184.232.0","endAddress":"47.184.239.255","name":"HOSTINGER-HOSTING",
             "country":"FR","port43":"whois.ripe.net",
             "events":[{"eventAction":"registration","eventDate":"2025-12-09T12:26:33Z"}],
             "entities":[{"roles":["registrant"],"vcardArray":["vcard",[["version",{},"text","4.0"],["fn",{},"text","Hostinger"]]],
               "entities":[{"roles":["abuse"],"vcardArray":["vcard",[["email",{"type":"abuse"},"text","abuse@hostinger.com"]]]}]}]}"#;
-        let ip = "72.62.239.250".parse().unwrap();
+        let ip = "47.184.236.91".parse().unwrap();
         let found = investigator(body).registration(ip).await.unwrap();
-        assert_eq!(found.range.as_deref(), Some("72.62.232.0 - 72.62.239.255"));
+        assert_eq!(found.range.as_deref(), Some("47.184.232.0 - 47.184.239.255"));
         assert_eq!(found.organization.as_deref(), Some("Hostinger"));
         assert_eq!(found.abuse_email.as_deref(), Some("abuse@hostinger.com"));
         assert_eq!(found.registered.as_deref(), Some("2025-12-09T12:26:33Z"));

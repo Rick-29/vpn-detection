@@ -2,11 +2,15 @@
 
 Offline-first Rust library that says how likely an IP address is a VPN.
 
+> **Note:** every IP address in this README (and in the examples and docs) is randomly
+> generated for illustration. They are not real addresses and do not belong to any host,
+> network or person.
+
 ```rust
 use vpn_detection::VpnDetector;
 
 let detector = VpnDetector::new().await?;          // cached; downloads on first run only
-let result = detector.check_str("72.62.239.250")?; // sync, local
+let result = detector.check_str("47.184.236.91")?; // sync, local
 println!("{} ({})", result.verdict, result.score);
 let many = detector.check_many(ips)?;              // one consistent snapshot
 let from_file = detector.check_file("ips.txt")?;   // or check_files([...])
@@ -17,11 +21,11 @@ let from_file = detector.check_file("ips.txt")?;   // or check_files([...])
 ```sh
 cargo install --path . --features cli
 
-vpn-detection 72.62.239.250              # owner, location, verdict
-vpn-detection 72.62.239.250 --offline    # local lists only, sends nothing
-vpn-detection 72.62.239.250 --json
+vpn-detection 47.184.236.91              # owner, location, verdict
+vpn-detection 47.184.236.91 --offline    # local lists only, sends nothing
+vpn-detection 47.184.236.91 --json
 vpn-detection --file ips.txt             # one line per address, local lists only
-vpn-detection --tui 72.62.239.250        # plus registry entry, Tor relay and route
+vpn-detection --tui 47.184.236.91        # plus registry entry, Tor relay and route
 ```
 
 Owner and location come from proxycheck.io (100 lookups a day, more with a key in
@@ -69,19 +73,19 @@ see [below](#residential-proxies).
 ## About the address itself
 
 ```rust
-let info: IpInfo = "::ffff:72.62.239.250".parse()?; // or IpInfo::new(ip); no database needed
+let info: IpInfo = "::ffff:47.184.236.91".parse()?; // or IpInfo::new(ip); no database needed
 info.format;        // Ipv4Mapped
 info.scope;         // Public (or Private, CarrierNat, Loopback, Multicast, ...)
-info.canonical;     // 72.62.239.250, the address the detector looks up
-info.embedded_ipv4; // Some(72.62.239.250)
+info.canonical;     // 47.184.236.91, the address the detector looks up
+info.embedded_ipv4; // Some(47.184.236.91)
 ```
 
 | Format | Looks like | Why |
 |---|---|---|
-| `Ipv4` | `72.62.239.250` | 32 bits, written as four decimal bytes |
-| `Ipv6` | `2803:9810:3de1::d72` | 128 bits, too long for decimal, so hexadecimal groups; `::` is a run of zeros |
-| `Ipv4Mapped` | `::ffff:72.62.239.250` | an IPv4 client on a server socket that listens on IPv6 |
-| `Nat64` | `64:ff9b::72.62.239.250` | an IPv4 host behind an IPv6-only network's gateway |
+| `Ipv4` | `47.184.236.91` | 32 bits, written as four decimal bytes |
+| `Ipv6` | `2a04:7e21:5c3b::9f1e` | 128 bits, too long for decimal, so hexadecimal groups; `::` is a run of zeros |
+| `Ipv4Mapped` | `::ffff:47.184.236.91` | an IPv4 client on a server socket that listens on IPv6 |
+| `Nat64` | `64:ff9b::47.184.236.91` | an IPv4 host behind an IPv6-only network's gateway |
 | `SixToFour`, `Teredo` | `2002:...`, `2001:0:...` | old tunnels that carry IPv6 over IPv4 |
 
 IPv4-mapped and NAT64 addresses are checked as the IPv4 address they contain.

@@ -10,25 +10,25 @@ fn info(ip: &str) -> IpInfo {
 fn formats_and_embedded_addresses() {
     // The 6to4 and Teredo samples are the ones in RFC 3056 style and RFC 4380.
     for (ip, format, embedded, canonical) in [
-        ("72.62.239.250", IpFormat::Ipv4, None, "72.62.239.250"),
+        ("47.184.236.91", IpFormat::Ipv4, None, "47.184.236.91"),
         ("2606:4700::1", IpFormat::Ipv6, None, "2606:4700::1"),
         (
-            "::ffff:483e:effa",
+            "::ffff:2fb8:ec5b",
             IpFormat::Ipv4Mapped,
-            Some("72.62.239.250"),
-            "72.62.239.250",
+            Some("47.184.236.91"),
+            "47.184.236.91",
         ),
         (
-            "64:ff9b::483e:effa",
+            "64:ff9b::2fb8:ec5b",
             IpFormat::Nat64,
-            Some("72.62.239.250"),
-            "72.62.239.250",
+            Some("47.184.236.91"),
+            "47.184.236.91",
         ),
         (
-            "2002:483e:effa::1",
+            "2002:2fb8:ec5b::1",
             IpFormat::SixToFour,
-            Some("72.62.239.250"),
-            "2002:483e:effa::1",
+            Some("47.184.236.91"),
+            "2002:2fb8:ec5b::1",
         ),
         (
             "2001:0:4136:e378:8000:63bf:3fff:fdd2",
@@ -123,8 +123,8 @@ fn scopes_including_range_edges() {
 #[test]
 fn text_forms() {
     assert_eq!(
-        info("2803:9810::d72").expanded(),
-        "2803:9810:0000:0000:0000:0000:0000:0d72"
+        info("2a04:7e21::9f1e").expanded(),
+        "2a04:7e21:0000:0000:0000:0000:0000:9f1e"
     );
     assert_eq!(info("1.2.3.4").expanded(), "1.2.3.4");
     assert!(matches!("nope".parse::<IpInfo>(), Err(Error::InvalidIp(_))));

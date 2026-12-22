@@ -1,5 +1,5 @@
 //! `cargo run --release --features fast --example firewall`
-//! Then open http://127.0.0.1:8080, or try an address: http://127.0.0.1:8080/72.62.239.250
+//! Then open http://127.0.0.1:8080, or try an address: http://127.0.0.1:8080/47.184.236.91
 //!
 //! Decides how closely to check each connection, using only local lists.
 

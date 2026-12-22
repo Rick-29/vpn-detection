@@ -9,7 +9,7 @@ use crate::Error;
 ///
 /// There are two IP versions, and each has its own notation:
 ///
-/// * **IPv4** is 32 bits, written as four decimal bytes: `72.62.239.250`.
+/// * **IPv4** is 32 bits, written as four decimal bytes: `47.184.236.91`.
 /// * **IPv6** is 128 bits. Sixteen decimal bytes would be unreadable, so it is written
 ///   as eight 16-bit groups in hexadecimal, with one run of zeros shortened to `::`.
 ///
@@ -18,15 +18,15 @@ use crate::Error;
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[non_exhaustive]
 pub enum IpFormat {
-    /// `72.62.239.250`
+    /// `47.184.236.91`
     Ipv4,
-    /// `2803:9810:3de1:bb10:c0ee:4dd5:5c3d:d72`
+    /// `2a04:7e21:5c3b:81d2:4f9e:6a17:3c08:9f1e`
     Ipv6,
-    /// `::ffff:72.62.239.250`: an IPv4 client seen by a dual-stack (IPv6) socket.
+    /// `::ffff:47.184.236.91`: an IPv4 client seen by a dual-stack (IPv6) socket.
     Ipv4Mapped,
-    /// `64:ff9b::72.62.239.250`: an IPv4 host reached through a NAT64 gateway.
+    /// `64:ff9b::47.184.236.91`: an IPv4 host reached through a NAT64 gateway.
     Nat64,
-    /// `2002:483e:effa::1`: 6to4, IPv6 tunneled over the IPv4 address in it.
+    /// `2002:2fb8:ec5b::1`: 6to4, IPv6 tunneled over the IPv4 address in it.
     SixToFour,
     /// `2001:0:...`: Teredo, IPv6 tunneled through NAT from the IPv4 address in it.
     Teredo,
@@ -129,10 +129,10 @@ impl fmt::Display for IpScope {
 /// ```
 /// use vpn_detection::{IpFormat, IpInfo, IpScope};
 ///
-/// let info: IpInfo = "::ffff:72.62.239.250".parse()?;
+/// let info: IpInfo = "::ffff:47.184.236.91".parse()?;
 /// assert_eq!(info.format, IpFormat::Ipv4Mapped);
 /// assert_eq!(info.scope, IpScope::Public);
-/// assert_eq!(info.canonical.to_string(), "72.62.239.250");
+/// assert_eq!(info.canonical.to_string(), "47.184.236.91");
 /// # Ok::<(), vpn_detection::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

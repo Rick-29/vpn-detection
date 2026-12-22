@@ -15,7 +15,7 @@ fn detector() -> VpnDetector {
     let builder = builder.without_default_databases();
     builder
         .source(memory("v", Category::Vpn, "198.51.100.0/24"))
-        .source(memory("d", Category::Datacenter, "72.62.0.0/16"))
+        .source(memory("d", Category::Datacenter, "47.184.0.0/16"))
         .source(memory("r", Category::Relay, "172.224.226.0/27"))
         .build_local()
         .unwrap()
@@ -98,7 +98,7 @@ fn clues_add_up_but_never_reach_high_alone() {
     };
     let alone = risk("8.8.4.5", both);
     assert_eq!((alone.level, alone.reasons.len()), (RiskLevel::Medium, 2));
-    let hosted = risk("72.62.0.1", both);
+    let hosted = risk("47.184.0.1", both);
     assert!(hosted.score > alone.score);
     assert_eq!(hosted.level, RiskLevel::High);
     assert_eq!(

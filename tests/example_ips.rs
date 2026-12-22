@@ -7,8 +7,8 @@ mod common;
 use common::memory;
 use vpn_detection::{Category, IpKind, Verdict, VpnDetector};
 
-const HOSTED_VPN: &str = "72.62.239.250";
-const NORMAL_USER: &str = "2803:9810:3de1:bb10:c0ee:4dd5:5c3d:d72";
+const HOSTED_VPN: &str = "47.184.236.91";
+const NORMAL_USER: &str = "2a04:7e21:5c3b:81d2:4f9e:6a17:3c08:9f1e";
 
 fn assert_examples(detector: &VpnDetector) {
     let vpn = detector.check_str(HOSTED_VPN).unwrap();
@@ -35,7 +35,7 @@ fn reference_addresses() {
         .source(memory(
             "datacenter",
             Category::Datacenter,
-            "72.62.0.0/16\n2001:470::/32",
+            "47.184.0.0/16\n2001:470::/32",
         ));
     #[cfg(feature = "remote")]
     let builder = builder.without_default_databases();
