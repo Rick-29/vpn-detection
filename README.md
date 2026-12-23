@@ -108,6 +108,10 @@ let risk = result.proxy_risk(&signals);     // or detector.check(ip)?.proxy_risk
 if risk.level >= RiskLevel::Medium { /* ask for a captcha; risk.reasons says why */ }
 ```
 
+`VpnDetectionVerifier::new()?.api_key(key)` asks
+[VPNDetection](https://vpndetection.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-vpn-detection-rs)
+instead. A free key answers its VPN and Tor flags, a paid one residential and other proxies too.
+
 * A browser clock more than 3 hours from local time at the address counts a little:
   roaming phones look the same. The address's timezone comes from the online service, or
   set `ip_utc_offset` from your own GeoIP data.
@@ -187,7 +191,7 @@ Implement `VpnDatabase` for other transports or formats.
 | Feature | Adds |
 |---|---|
 | `remote` (default) | downloading and updating (needs tokio) |
-| `online` | `check_online` and `details` (owner, location) with proxycheck.io or your own `OnlineIpVerifier` |
+| `online` | `check_online` and `details` (owner, location) with proxycheck.io, VPNDetection or your own `OnlineIpVerifier` |
 | `investigate` | `Investigator`: registry entry, Tor directory, reverse DNS, route |
 | `fast` | multithreaded `kinds`, `check_many` and `check_file`, and faster IPv4 lookups; uses 16 MiB more memory |
 | `cli` | the `vpn-detection` program |

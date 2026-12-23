@@ -48,7 +48,7 @@ pub use network::{IpFormat, IpInfo, IpScope, ListFormat};
 #[cfg(feature = "online")]
 pub use online::{
     Location, OnlineAssessment, OnlineError, OnlineIpVerifier, ProxyCheckVerifier,
-    VerifiedAssessment,
+    VerifiedAssessment, VpnDetectionVerifier,
 };
 #[cfg(feature = "remote")]
 pub use update::{SourceFailure, SourceUpdate, UpdateReport};
