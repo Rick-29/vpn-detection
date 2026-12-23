@@ -1,15 +1,15 @@
 use std::net::IpAddr;
 use std::time::Duration;
 
-use reqwest::{Client, StatusCode, header};
+use reqwest::Client;
 use serde_json::Value;
 
 use super::cache::Cache;
+use super::fetch::fetch;
 use super::{Location, OnlineAssessment, OnlineError, OnlineIpVerifier, clean};
 use crate::AsnInfo;
 
 const BASE: &str = "https://proxycheck.io/v3/";
-const MAX_BODY: usize = 64 * 1024;
 
 /// [proxycheck.io](https://proxycheck.io) v3. Works without a key at a low daily quota.
 ///
@@ -48,32 +48,12 @@ impl ProxyCheckVerifier {
     }
 
     async fn request(&self, ip: IpAddr) -> Result<OnlineAssessment, OnlineError> {
-        // `without_url` keeps the API key and address out of error messages.
-        let http = |e: reqwest::Error| OnlineError::Http(e.without_url());
         let mut url = reqwest::Url::parse(&format!("{}{ip}", self.base))
             .map_err(|_| OnlineError::Response("invalid base URL".into()))?;
         if let Some(key) = &self.key {
             url.query_pairs_mut().append_pair("key", key);
         }
-        let mut response = self.client.get(url).send().await.map_err(http)?;
-        if response.status() == StatusCode::TOO_MANY_REQUESTS {
-            let retry_after = response
-                .headers()
-                .get(header::RETRY_AFTER)
-                .and_then(|v| v.to_str().ok()?.parse().ok())
-                .map(Duration::from_secs);
-            return Err(OnlineError::RateLimited { retry_after });
-        }
-        if !response.status().is_success() {
-            return Err(OnlineError::Status(response.status().as_u16()));
-        }
-        let mut body = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(http)? {
-            if body.len() + chunk.len() > MAX_BODY {
-                return Err(OnlineError::Response("body too large".into()));
-            }
-            body.extend_from_slice(&chunk);
-        }
+        let body = fetch(self.client.get(url)).await?;
         parse(&body, ip)
     }
 }
@@ -154,14 +134,7 @@ impl OnlineIpVerifier for ProxyCheckVerifier {
         if let Some(cached) = self.cache.get(ip) {
             return Ok(cached);
         }
-        let result = match self.request(ip).await {
-            // One retry for transient failures.
-            Err(OnlineError::Http(_) | OnlineError::Status(500..)) => {
-                tokio::time::sleep(Duration::from_millis(500)).await;
-                self.request(ip).await
-            }
-            other => other,
-        }?;
+        let result = self.request(ip).await?;
         self.cache.put(ip, result.clone());
         Ok(result)
     }
